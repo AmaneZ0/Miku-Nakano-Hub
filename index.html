@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miku Nakano Bot · Panel Web</title>
+  <style>
+    :root {
+      --bg-1: #dbeafe;
+      --bg-2: #e0f2fe;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-2: #0284c7;
+      --accent-soft: #dbeafe;
+      --accent-border: #2563eb;
+      --border: #cbd5e1;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg-1: #0c192e;
+      --bg-2: #0b2538;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #38bdf8;
+      --accent-soft: rgba(59, 130, 246, 0.2);
+      --accent-border: #60a5fa;
+      --border: #334155;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, var(--bg-1), transparent 45%),
+        radial-gradient(circle at 88% 18%, var(--bg-2), transparent 45%),
+        var(--surface-2);
+      padding-bottom: 86px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: 2px solid var(--accent-border);
+      flex-shrink: 0;
+    }
+
+    .logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-img.hidden {
+      display: none;
+    }
+
+    .logo-fallback {
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .logo-fallback.hidden {
+      display: none;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.24);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 18px auto;
+      padding: 0 14px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .desc {
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+    }
+
+    .guest-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .guest-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .guest-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .quick-pair-box {
+      display: block;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent-border);
+    }
+
+    .phone-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .url-input,
+    .idea-textarea,
+    .phone-input-lg,
+    .code-select-lg,
+    .modal-input {
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .code-select-lg {
+      width: 118px;
+      min-height: 50px;
+      padding: 10px 12px;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .phone-input-lg {
+      flex: 1 1 220px;
+      min-width: 0;
+      min-height: 52px;
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .pair-result {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .pair-result.show {
+      display: block;
+    }
+
+    .pair-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      color: var(--accent);
+      margin: 6px 0;
+    }
+
+    .servers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .servers-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .server-box {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .server-box.selected {
+      border-color: var(--accent-border);
+      border-width: 2px;
+      background: var(--accent-soft);
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.16);
+    }
+
+    .server-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .server-name {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .server-cap {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .server-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .preview-stage {
+      width: 100%;
+      min-height: 210px;
+      max-height: 360px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .preview-video,
+    .preview-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      object-fit: cover;
+    }
+
+    .preview-video.hidden,
+    .preview-img.hidden {
+      display: none;
+    }
+
+    .preview-label {
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .preview-label.hidden {
+      display: none;
+    }
+
+    .preview-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preview-caption {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .url-panel {
+      display: none;
+      margin-top: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .url-panel.open {
+      display: flex;
+    }
+
+    .url-input {
+      flex: 1 1 200px;
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .idea-textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .plans-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .plan-card {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 20px;
+      padding: 18px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+    }
+
+    .plan-card:active {
+      transform: scale(0.99);
+    }
+
+    .plan-card--vip {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--accent-soft) 100%);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .plan-card.selected {
+      border-color: var(--accent-border);
+      border-width: 2px;
+      background: var(--accent-soft);
+      box-shadow: 0 12px 28px rgba(29, 78, 216, 0.22);
+    }
+
+    .plan-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .plan-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .cmd-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .cmd-drawer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      gap: 8px;
+    }
+
+    .plan-card.open .cmd-drawer {
+      display: grid;
+    }
+
+    .cmd-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cmd-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .cmd-chip:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .plan-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .plan-card.selected .plan-pill {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .plan-price {
+      font-weight: 800;
+      font-size: 1.24rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .plan-list {
+      list-style: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .ideas-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .idea-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: grid;
+      gap: 16px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .account-list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .account-choice {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .account-choice:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .acc-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .acc-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .acc-mail {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .add-account-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .add-account-box.open {
+      display: block;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-wrap" title="Miku Nakano">
+        <img
+          id="brandLogoImg"
+          class="logo-img hidden"
+          src="./b99283015d6175700ad096745ab12cf8.jpg"
+          alt="Miku Nakano"
+        />
+        <span id="brandLogoFallback" class="logo-fallback">MK</span>
+      </div>
+      <span>Miku Nakano</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="loginBtn" type="button">Iniciar sesión</button>
+      <button class="btn" id="themeBtn" type="button">Tema</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section-view active" id="view-inicio">
+      <div class="card">
+        <span class="status-pill">Beta · En desarrollo</span>
+        <h1>Miku Nakano Bot</h1>
+        <p class="desc">
+          Panel web para vincular tu número, administrar tus sesiones y consultar utilidades, IA, stickers y multimedia para WhatsApp. Admin: Amane.
+        </p>
+        <div class="guest-box">
+          <div class="guest-title" id="userGreeting">Hola, Invitado</div>
+          <div class="guest-sub" id="userAccountSub">Sin sesión iniciada · Toca Iniciar sesión para elegir una cuenta o agregar otra.</div>
+          <div class="guest-sub" id="planStatus" style="margin-bottom:10px;">Plan: ninguno seleccionado · Servidor: Servidor 1 (máx. 2,000 personas)</div>
+          <div class="action-row">
+            <button class="btn" id="accountBtn" type="button">Cuenta</button>
+            <button class="btn" id="logoutBtn" type="button" style="display:none;">Cerrar sesión</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-primary" id="quickCodeBtn" type="button">Código de 8 dígitos →</button>
+          <button class="btn" id="commandsBtn" type="button">Ver comandos</button>
+          <a class="btn" href="https://www.tiktok.com/@amane_nakano" target="_blank" rel="noopener noreferrer">TikTok @Amane_nakano</a>
+        </div>
+
+        <div class="quick-pair-box" id="quickPairBox">
+          <div class="guest-title">Vincular con código de 8 dígitos</div>
+          <div class="guest-sub">Ingresa tu número completo para generar tu código de 8 dígitos (requiere sesión iniciada).</div>
+          <form id="homePairForm">
+            <div class="phone-row">
+              <select id="homeCountryCode" class="code-select-lg" aria-label="Código de país en inicio">
+                <option value="+52">+52 MX</option>
+                <option value="+1">+1 US/CA</option>
+                <option value="+57">+57 CO</option>
+                <option value="+51">+51 PE</option>
+                <option value="+56">+56 CL</option>
+                <option value="+54">+54 AR</option>
+              </select>
+              <input
+                id="homePhoneInput"
+                class="phone-input-lg"
+                type="tel"
+                placeholder="Ej. 6311234567"
+                aria-label="Número de teléfono en inicio"
+              />
+            </div>
+            <button class="btn btn-primary" type="submit">Generar código de 8 dígitos</button>
+          </form>
+          <div class="pair-result" id="homePairResult">
+            <div class="guest-sub" style="margin-bottom:2px;" id="homePairPhoneLabel">Código de vinculación (8 dígitos):</div>
+            <div class="pair-code" id="homePairCodeValue">48291037</div>
+            <div class="action-row" style="margin-top:8px;">
+              <button class="btn" id="copyHomeCodeBtn" type="button">Copiar código</button>
+              <button class="btn" id="openFullLinkBtn" type="button">Ir a Vincular</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="preview-stage">
+          <video
+            id="previewVideo"
+            class="preview-video"
+            src="./Video.mp4"
+            poster="./Imagen2.jpg"
+            autoplay
+            loop
+            muted
+            playsinline
+          ></video>
+          <img id="previewImg" class="preview-img hidden" src="" alt="Vista previa Miku Nakano" />
+          <div id="previewLabel" class="preview-label hidden">Miku Nakano Bot | Vista Previa del Panel</div>
+        </div>
+        <div class="preview-footer">
+          <span class="preview-caption">Panel oficial de Miku Nakano Bot</span>
+          <button class="btn" id="toggleUrlBtn" type="button">Cambiar medio o imagen</button>
+        </div>
+        <div class="url-panel" id="urlPanel">
+          <input
+            id="imgUrlInput"
+            class="url-input"
+            type="text"
+            placeholder="Ej. Imagen2.jpg o Video.mp4 (vacío para restaurar Video.mp4)"
+            aria-label="Nombre de archivo o URL"
+          />
+          <button class="btn btn-primary" id="saveImgBtn" type="button">Aplicar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="status-pill">Servidores activos</span>
+        <h2>Servidores disponibles</h2>
+        <p class="desc">Selecciona el servidor en el que deseas preparar tu sesión del bot.</p>
+
+        <div class="servers-grid">
+          <button class="server-box selected" type="button" data-server="Servidor 1 · máx. 2,000 personas">
+            <div class="server-top">
+              <span class="server-name">Servidor 1</span>
+              <span class="plan-pill">ACTIVO</span>
+            </div>
+            <div class="server-cap">Máx. 2,000 personas</div>
+            <div class="server-meta">Capacidad alta · Sesiones WhatsApp</div>
+          </button>
+
+          <button class="server-box" type="button" data-server="Servidor 2 · máx. 1,500 personas">
+            <div class="server-top">
+              <span class="server-name">Servidor 2</span>
+              <span class="plan-pill">DISPONIBLE</span>
+            </div>
+            <div class="server-cap">Máx. 1,500 personas</div>
+            <div class="server-meta">Respaldo estable · Baja latencia</div>
+          </button>
+
+          <button class="server-box" type="button" data-server="Servidor 3 · máx. 1,000 personas">
+            <div class="server-top">
+              <span class="server-name">Servidor 3</span>
+              <span class="plan-pill">DISPONIBLE</span>
+            </div>
+            <div class="server-cap">Máx. 1,000 personas</div>
+            <div class="server-meta">Pruebas y grupos activos</div>
+          </button>
+
+          <button class="server-box" type="button" data-server="Servidor 4 · máx. 500 personas">
+            <div class="server-top">
+              <span class="server-name">Servidor 4</span>
+              <span class="plan-pill">DISPONIBLE</span>
+            </div>
+            <div class="server-cap">Máx. 500 personas</div>
+            <div class="server-meta">Canal dedicado · Beta</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="status-pill">Planes de acceso</span>
+        <h2>Elige tu plan</h2>
+        <p class="desc">Toca un plan para seleccionarlo (si no iniciaste sesión, te pedirá elegir o agregar una cuenta primero).</p>
+
+        <div class="plans-grid">
+          <button class="plan-card" type="button" data-plan="Plan Básico · 0 pesos">
+            <div class="plan-head">
+              <span class="plan-title">Plan Básico</span>
+              <span class="plan-pill">0 PESOS</span>
+            </div>
+            <div class="plan-price">0 pesos</div>
+            <ul class="plan-list">
+              <li>• Acceso inicial durante la etapa de prueba</li>
+              <li>• Comandos esenciales y consulta del panel</li>
+              <li>• Preparación rápida de tu sesión</li>
+            </ul>
+          </button>
+
+          <button class="plan-card plan-card--vip" type="button" data-plan="VIP · Aportación (2 meses gratis)">
+            <div class="plan-head">
+              <span class="plan-title">VIP</span>
+              <span class="plan-pill">APORTACIÓN</span>
+            </div>
+            <div class="plan-price">Aportación · 2 meses gratis</div>
+            <ul class="plan-list">
+              <li>• Acceso VIP mediante aportación con 2 meses gratis sin tarjeta</li>
+              <li>• Prioridad en herramientas y utilidades del bot</li>
+              <li>• Suspensión automática al cumplirse los 2 meses si no se renueva</li>
+            </ul>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="status-pill">Información</span>
+        <h2>¡Hola, comunidad de Miku Nakano Bot!</h2>
+        <p class="desc">
+          Bienvenidos al panel web en desarrollo administrado por Amane. Puedes elegir plan, revisar los servidores disponibles, generar tu código de vinculación de 8 dígitos y consultar los comandos del bot.
+        </p>
+        <p class="desc" style="margin-bottom:14px;">
+          No olvides seguir el canal oficial para enterarte de novedades, cambios de servidores y próximas actualizaciones de la beta.
+        </p>
+        <div class="action-row">
+          <a
+            class="btn btn-primary"
+            href="https://www.tiktok.com/@amane_nakano"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Seguir canal oficial</a>
+          <button class="btn" id="infoIdeasBtn" type="button">Enviar idea para la beta</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-view" id="view-vincular">
+      <div class="card">
+        <span class="status-pill">Vincular por número</span>
+        <h2>Activar bot con código de 8 dígitos</h2>
+        <p class="desc">Ingresa tu número con código de país para generar tu código de 8 dígitos y activar Miku Nakano Bot en WhatsApp.</p>
+
+        <form id="pairForm">
+          <div class="phone-row">
+            <select id="countryCode" class="code-select-lg" aria-label="Código de país">
+              <option value="+52">+52 MX</option>
+              <option value="+1">+1 US/CA</option>
+              <option value="+57">+57 CO</option>
+              <option value="+51">+51 PE</option>
+              <option value="+56">+56 CL</option>
+              <option value="+54">+54 AR</option>
+            </select>
+            <input
+              id="phoneInput"
+              class="phone-input-lg"
+              type="tel"
+              placeholder="Ej. 6311234567"
+              aria-label="Número de teléfono"
+            />
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" type="submit">Generar código de 8 dígitos</button>
+          </div>
+        </form>
+
+        <div class="pair-result" id="pairResult">
+          <div class="guest-title" id="pairPhoneLabel">Número preparado</div>
+          <div class="pair-code" id="pairCodeValue">48291037</div>
+          <div class="guest-sub" style="margin-bottom:0;">
+            Código de 8 dígitos generado en el panel. Conecta tu servidor de WhatsApp para vincularlo en tiempo real.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-view" id="view-comandos">
+      <div class="card">
+        <span class="status-pill">Catálogo interactivo</span>
+        <h2>Comandos de Miku Nakano Bot</h2>
+        <p class="desc">Toca cualquier sección para abrir sus comandos y toca un comando para copiarlo.</p>
+
+        <div class="plans-grid">
+          <button class="plan-card" type="button" data-accordion="true">
+            <div class="plan-head">
+              <span class="plan-title">Owner y Administración</span>
+              <span class="cmd-code">Toca para abrir</span>
+            </div>
+            <p class="desc" style="margin-top:4px;margin-bottom:0;">Control del bot, permisos, sesiones y administración por Amane.</p>
+            <div class="cmd-drawer">
+              <div class="cmd-chip-row">
+                <span class="cmd-chip" data-cmd="/owner">/owner</span>
+                <span class="cmd-chip" data-cmd="/admin">/admin</span>
+                <span class="cmd-chip" data-cmd="/estado">/estado</span>
+                <span class="cmd-chip" data-cmd="/vip">/vip</span>
+              </div>
+            </div>
+          </button>
+
+          <button class="plan-card" type="button" data-accordion="true">
+            <div class="plan-head">
+              <span class="plan-title">Inteligencia Artificial</span>
+              <span class="cmd-code">Toca para abrir</span>
+            </div>
+            <p class="desc" style="margin-top:4px;margin-bottom:0;">Respuestas asistidas, consultas rápidas y chat con Miku.</p>
+            <div class="cmd-drawer">
+              <div class="cmd-chip-row">
+                <span class="cmd-chip" data-cmd="/ia">/ia</span>
+                <span class="cmd-chip" data-cmd="/miku">/miku</span>
+                <span class="cmd-chip" data-cmd="/resumen">/resumen</span>
+              </div>
+            </div>
+          </button>
+
+          <button class="plan-card" type="button" data-accordion="true">
+            <div class="plan-head">
+              <span class="plan-title">Stickers y Multimedia</span>
+              <span class="cmd-code">Toca para abrir</span>
+            </div>
+            <p class="desc" style="margin-top:4px;margin-bottom:0;">Creación de stickers y descarga/gestión multimedia.</p>
+            <div class="cmd-drawer">
+              <div class="cmd-chip-row">
+                <span class="cmd-chip" data-cmd="/s">/s</span>
+                <span class="cmd-chip" data-cmd="/sticker">/sticker</span>
+                <span class="cmd-chip" data-cmd="/play">/play</span>
+              </div>
+            </div>
+          </button>
+
+          <button class="plan-card" type="button" data-accordion="true">
+            <div class="plan-head">
+              <span class="plan-title">Utilidades y Grupos</span>
+              <span class="cmd-code">Toca para abrir</span>
+            </div>
+            <p class="desc" style="margin-top:4px;margin-bottom:0;">Herramientas de apoyo, menú de ayuda y funciones para grupos.</p>
+            <div class="cmd-drawer">
+              <div class="cmd-chip-row">
+                <span class="cmd-chip" data-cmd="/menu">/menu</span>
+                <span class="cmd-chip" data-cmd="/help">/help</span>
+                <span class="cmd-chip" data-cmd="/ping">/ping</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-view" id="view-ideas">
+      <div class="card">
+        <span class="status-pill">Beta · Sugerencias</span>
+        <h2>Aportar ideas para la beta</h2>
+        <p class="desc">Escribe en texto qué función, comando o mejora te gustaría ver en el desarrollo de Miku Nakano Bot.</p>
+
+        <form id="ideaForm">
+          <textarea
+            id="ideaInput"
+            class="idea-textarea"
+            placeholder="Escribe aquí tu idea o sugerencia para la beta..."
+            aria-label="Escribe aquí tu idea o sugerencia para la beta"
+          ></textarea>
+          <button class="btn btn-primary" type="submit">Enviar idea</button>
+        </form>
+
+        <div class="ideas-list" id="ideasList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-btn active" data-target="view-inicio" type="button">Inicio</button>
+    <button class="nav-btn" data-target="view-vincular" type="button">Vincular</button>
+    <button class="nav-btn" data-target="view-comandos" type="button">Comandos</button>
+    <button class="nav-btn" data-target="view-ideas" type="button">Ideas</button>
+  </nav>
+
+  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-card">
+      <span class="status-pill">Cuentas del panel</span>
+      <h2 id="loginModalTitle">Elegir una cuenta</h2>
+      <p class="desc">Selecciona una cuenta para continuar o agrega otra cuenta.</p>
+
+      <div class="account-list" id="accountList"></div>
+
+      <button class="btn" id="toggleAddAccountBtn" type="button" style="width:100%;">+ Agregar otra cuenta</button>
+
+      <form class="add-account-box" id="addAccountForm">
+        <input
+          id="newAccName"
+          class="modal-input"
+          type="text"
+          placeholder="Nombre de la cuenta (ej. Amane)"
+          aria-label="Nombre de la cuenta"
+        />
+        <input
+          id="newAccEmail"
+          class="modal-input"
+          type="email"
+          placeholder="Correo electrónico (ej. usuario@correo.com)"
+          aria-label="Correo electrónico"
+        />
+        <button class="btn btn-primary" type="submit" style="width:100%;">Guardar y entrar</button>
+      </form>
+
+      <div class="action-row" style="margin-top:12px;">
+        <button class="btn" id="closeLoginModalBtn" type="button" style="width:100%;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.sbClient = window.supabase.createClient("https://ugpzwubbgfxiguylyutk.supabase.co", "sb_publishable_l5wTND6S1cGyDn6RYhirMA_j217vV2f");</script>
+  <script>
+    (function () {
+      var accountsStorageKey = "miku_panel_accounts_v1";
+      var defaultAccounts = [
+        { name: "Amane", email: "amane.nakano@panel.local" },
+        { name: "Invitado VIP", email: "vip.prueba@panel.local" }
+      ];
+
+      function getAccounts() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(accountsStorageKey) || "null");
+          if (Array.isArray(raw) && raw.length > 0) return raw;
+        } catch (e) {}
+        return defaultAccounts.slice();
+      }
+
+      function saveAccounts(list) {
+        try {
+          localStorage.setItem(accountsStorageKey, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      var accounts = getAccounts();
+      var activeAccount = null;
+      var selectedPlan = null;
+      var selectedServer = "Servidor 1 · máx. 2,000 personas";
+      var pendingAction = null;
+
+      var toastEl = document.getElementById("toast");
+      var toastTimer;
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2200);
+      }
+
+      var brandLogoImg = document.getElementById("brandLogoImg");
+      var brandLogoFallback = document.getElementById("brandLogoFallback");
+      if (brandLogoImg && brandLogoFallback) {
+        if (brandLogoImg.complete && brandLogoImg.naturalWidth > 0) {
+          brandLogoImg.classList.remove("hidden");
+          brandLogoFallback.classList.add("hidden");
+        }
+        brandLogoImg.onload = function () {
+          brandLogoImg.classList.remove("hidden");
+          brandLogoFallback.classList.add("hidden");
+        };
+        brandLogoImg.onerror = function () {
+          brandLogoImg.classList.add("hidden");
+          brandLogoFallback.classList.remove("hidden");
+        };
+      }
+
+      var loginBtn = document.getElementById("loginBtn");
+      var logoutBtn = document.getElementById("logoutBtn");
+      var loginModal = document.getElementById("loginModal");
+      var accountListEl = document.getElementById("accountList");
+      var toggleAddAccountBtn = document.getElementById("toggleAddAccountBtn");
+      var addAccountForm = document.getElementById("addAccountForm");
+      var newAccName = document.getElementById("newAccName");
+      var newAccEmail = document.getElementById("newAccEmail");
+      var closeLoginModalBtn = document.getElementById("closeLoginModalBtn");
+      var userGreeting = document.getElementById("userGreeting");
+      var userAccountSub = document.getElementById("userAccountSub");
+      var planStatus = document.getElementById("planStatus");
+
+      function refreshStatusLine() {
+        if (!planStatus) return;
+        var planText = selectedPlan ? selectedPlan : "ninguno seleccionado";
+        planStatus.textContent = "Plan: " + planText + " · Servidor: " + selectedServer;
+      }
+
+      function updateSessionUI() {
+        if (activeAccount) {
+          if (userGreeting) userGreeting.textContent = "Hola, " + activeAccount.name;
+          if (userAccountSub) userAccountSub.textContent = "Sesión activa · " + activeAccount.email;
+          if (loginBtn) loginBtn.textContent = activeAccount.name;
+          if (logoutBtn) logoutBtn.style.display = "inline-flex";
+        } else {
+          if (userGreeting) userGreeting.textContent = "Hola, Invitado";
+          if (userAccountSub) userAccountSub.textContent = "Sin sesión iniciada · Toca Iniciar sesión para elegir una cuenta o agregar otra.";
+          if (loginBtn) loginBtn.textContent = "Iniciar sesión";
+          if (logoutBtn) logoutBtn.style.display = "none";
+        }
+        refreshStatusLine();
+      }
+
+      function renderAccountChoices() {
+        if (!accountListEl) return;
+        accountListEl.innerHTML = "";
+        accounts.forEach(function (acc) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "account-choice";
+
+          var av = document.createElement("span");
+          av.className = "acc-avatar";
+          av.textContent = (acc.name || "U").charAt(0).toUpperCase();
+
+          var info = document.createElement("span");
+          var nm = document.createElement("div");
+          nm.className = "acc-name";
+          nm.textContent = acc.name;
+          var ml = document.createElement("div");
+          ml.className = "acc-mail";
+          ml.textContent = acc.email;
+
+          info.appendChild(nm);
+          info.appendChild(ml);
+          btn.appendChild(av);
+          btn.appendChild(info);
+
+          btn.addEventListener("click", function () {
+            activeAccount = acc;
+            updateSessionUI();
+            var runAfter = pendingAction;
+            closeLoginModal();
+            showToast("Sesión iniciada como " + acc.name);
+            if (runAfter) runAfter();
+          });
+
+          accountListEl.appendChild(btn);
+        });
+      }
+
+      function openLoginModal(afterLoginFn) {
+        pendingAction = typeof afterLoginFn === "function" ? afterLoginFn : null;
+        renderAccountChoices();
+        if (addAccountForm) addAccountForm.classList.remove("open");
+        if (loginModal) loginModal.classList.add("open");
+        showToast("Elige o agrega una cuenta para continuar");
+      }
+
+      function closeLoginModal() {
+        pendingAction = null;
+        if (loginModal) loginModal.classList.remove("open");
+      }
+
+      function requireSession(fn) {
+        if (activeAccount) {
+          fn();
+          return;
+        }
+        openLoginModal(fn);
+      }
+
+      if (loginBtn) {
+        loginBtn.addEventListener("click", function () {
+          openLoginModal(null);
+        });
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", function () {
+          activeAccount = null;
+          updateSessionUI();
+          showToast("Sesión cerrada");
+        });
+      }
+
+      if (toggleAddAccountBtn && addAccountForm) {
+        toggleAddAccountBtn.addEventListener("click", function () {
+          addAccountForm.classList.toggle("open");
+          if (newAccName) newAccName.focus();
+        });
+      }
+
+      if (addAccountForm) {
+        addAccountForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var nmVal = newAccName ? newAccName.value.trim() : "";
+          var emVal = newAccEmail ? newAccEmail.value.trim() : "";
+          if (!nmVal && !emVal) {
+            showToast("Escribe un nombre o correo para la cuenta");
+            return;
+          }
+          var finalName = nmVal || emVal.split("@")[0] || "Usuario";
+          var finalEmail = emVal || (finalName.toLowerCase().replace(/\s+/g, ".") + "@panel.local");
+          var created = { name: finalName, email: finalEmail };
+          accounts.unshift(created);
+          saveAccounts(accounts);
+          activeAccount = created;
+          if (newAccName) newAccName.value = "";
+          if (newAccEmail) newAccEmail.value = "";
+          updateSessionUI();
+          var runAfter = pendingAction;
+          closeLoginModal();
+          showToast("Cuenta agregada: " + created.name);
+          if (runAfter) runAfter();
+        });
+      }
+
+      if (closeLoginModalBtn) {
+        closeLoginModalBtn.addEventListener("click", closeLoginModal);
+      }
+
+      if (loginModal) {
+        loginModal.addEventListener("click", function (e) {
+          if (e.target === loginModal) closeLoginModal();
+        });
+      }
+
+      var serverBoxes = document.querySelectorAll(".server-box[data-server]");
+      serverBoxes.forEach(function (box) {
+        box.addEventListener("click", function () {
+          selectedServer = box.getAttribute("data-server");
+          serverBoxes.forEach(function (b) {
+            var active = b === box;
+            b.classList.toggle("selected", active);
+            var pill = b.querySelector(".plan-pill");
+            if (pill) pill.textContent = active ? "ACTIVO" : "DISPONIBLE";
+          });
+          refreshStatusLine();
+          showToast("Seleccionaste: " + selectedServer);
+        });
+      });
+
+      function makeEightDigitCode() {
+        var out = "";
+        for (var i = 0; i < 8; i++) {
+          out += Math.floor(Math.random() * 10);
+        }
+        return out;
+      }
+
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+        showToast(okMsg);
+      }
+
+      var themeBtn = document.getElementById("themeBtn");
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var html = document.documentElement;
+          var next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          html.setAttribute("data-theme", next);
+          showToast(next === "dark" ? "Tema oscuro activado" : "Tema claro activado");
+        });
+      }
+
+      var quickCodeBtn = document.getElementById("quickCodeBtn");
+      var quickPairBox = document.getElementById("quickPairBox");
+      var homePhoneInput = document.getElementById("homePhoneInput");
+      if (quickCodeBtn && quickPairBox) {
+        quickCodeBtn.addEventListener("click", function () {
+          quickPairBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if (homePhoneInput) homePhoneInput.focus();
+        });
+      }
+
+      var homePairForm = document.getElementById("homePairForm");
+      var homeCountryCode = document.getElementById("homeCountryCode");
+      var homePairResult = document.getElementById("homePairResult");
+      var homePairPhoneLabel = document.getElementById("homePairPhoneLabel");
+      var homePairCodeValue = document.getElementById("homePairCodeValue");
+      var copyHomeCodeBtn = document.getElementById("copyHomeCodeBtn");
+
+      function runHomePairing() {
+        var digits = homePhoneInput ? homePhoneInput.value.replace(/\D/g, "") : "";
+        if (digits.length < 7) {
+          showToast("Ingresa un número de teléfono válido");
+          return;
+        }
+        var code8 = makeEightDigitCode();
+        var prefix = homeCountryCode ? homeCountryCode.value : "+52";
+        if (homePairPhoneLabel) {
+          homePairPhoneLabel.textContent = "Código de 8 dígitos para " + prefix + " " + digits + ":";
+        }
+        if (homePairCodeValue) {
+          homePairCodeValue.textContent = code8;
+        }
+        if (homePairResult) {
+          homePairResult.classList.add("show");
+        }
+        showToast("Código de 8 dígitos generado");
+      }
+
+      if (homePairForm && homePhoneInput) {
+        homePhoneInput.addEventListener("focus", function () {
+          if (!activeAccount) {
+            homePhoneInput.blur();
+            openLoginModal(function () {
+              setTimeout(function () { homePhoneInput.focus(); }, 80);
+            });
+          }
+        });
+        homePairForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          requireSession(runHomePairing);
+        });
+      }
+
+      if (copyHomeCodeBtn && homePairCodeValue) {
+        copyHomeCodeBtn.addEventListener("click", function () {
+          copyText(homePairCodeValue.textContent.trim(), "Código de 8 dígitos copiado");
+        });
+      }
+
+      var toggleUrlBtn = document.getElementById("toggleUrlBtn");
+      var urlPanel = document.getElementById("urlPanel");
+      var imgUrlInput = document.getElementById("imgUrlInput");
+      var saveImgBtn = document.getElementById("saveImgBtn");
+      var previewVideo = document.getElementById("previewVideo");
+      var previewImg = document.getElementById("previewImg");
+      var previewLabel = document.getElementById("previewLabel");
+
+      function showDefaultVideo() {
+        if (!previewVideo || !previewImg || !previewLabel) return;
+        previewImg.classList.add("hidden");
+        previewLabel.classList.add("hidden");
+        previewVideo.classList.remove("hidden");
+        previewVideo.src = "./Video.mp4";
+        previewVideo.load();
+        previewVideo.play().catch(function () {});
+      }
+
+      if (toggleUrlBtn && urlPanel) {
+        toggleUrlBtn.addEventListener("click", function () {
+          urlPanel.classList.toggle("open");
+        });
+      }
+
+      if (saveImgBtn && previewVideo && previewImg && previewLabel && imgUrlInput) {
+        saveImgBtn.addEventListener("click", function () {
+          var val = imgUrlInput.value.trim();
+          if (!val) {
+            showDefaultVideo();
+            showToast("Vista restaurada a Video.mp4");
+            return;
+          }
+          var isVideo = /\.(mp4|webm|ogg)(\?|#|$)/i.test(val);
+          if (isVideo) {
+            previewImg.classList.add("hidden");
+            previewLabel.classList.add("hidden");
+            previewVideo.classList.remove("hidden");
+            previewVideo.src = val;
+            previewVideo.load();
+            previewVideo.play().catch(function () {});
+            showToast("Video aplicado: " + val);
+            return;
+          }
+          previewVideo.pause();
+          previewVideo.classList.add("hidden");
+          previewImg.onload = function () {
+            previewImg.classList.remove("hidden");
+            previewLabel.classList.add("hidden");
+            showToast("Imagen aplicada: " + val);
+          };
+          previewImg.onerror = function () {
+            previewImg.classList.add("hidden");
+            previewLabel.classList.remove("hidden");
+            showToast("No se pudo cargar: " + val);
+          };
+          previewImg.src = val;
+        });
+
+        if (previewVideo) {
+          previewVideo.addEventListener("error", function () {
+            previewVideo.classList.add("hidden");
+            previewLabel.classList.remove("hidden");
+          });
+        }
+      }
+
+      var planCards = document.querySelectorAll(".plan-card[data-plan]");
+
+      function selectPlanCard(card) {
+        selectedPlan = card.getAttribute("data-plan");
+        planCards.forEach(function (c) {
+          var active = c === card;
+          c.classList.toggle("selected", active);
+          var pill = c.querySelector(".plan-pill");
+          if (pill) {
+            if (!pill.getAttribute("data-orig")) {
+              pill.setAttribute("data-orig", pill.textContent);
+            }
+            pill.textContent = active ? "✓ SELECCIONADO" : pill.getAttribute("data-orig");
+          }
+        });
+        refreshStatusLine();
+        showToast("Plan activo: " + selectedPlan);
+      }
+
+      planCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          requireSession(function () {
+            selectPlanCard(card);
+          });
+        });
+      });
+
+      var pairForm = document.getElementById("pairForm");
+      var countryCode = document.getElementById("countryCode");
+      var phoneInput = document.getElementById("phoneInput");
+      var pairResult = document.getElementById("pairResult");
+      var pairPhoneLabel = document.getElementById("pairPhoneLabel");
+      var pairCodeValue = document.getElementById("pairCodeValue");
+
+      function runTabPairing() {
+        var digits = phoneInput ? phoneInput.value.replace(/\D/g, "") : "";
+        if (digits.length < 7) {
+          showToast("Ingresa un número de teléfono válido");
+          return;
+        }
+        var code8 = makeEightDigitCode();
+        var prefix = countryCode ? countryCode.value : "+52";
+        if (pairPhoneLabel) {
+          pairPhoneLabel.textContent = "Número preparado: " + prefix + " " + digits;
+        }
+        if (pairCodeValue) {
+          pairCodeValue.textContent = code8;
+        }
+        if (pairResult) {
+          pairResult.classList.add("show");
+        }
+        showToast("Código de 8 dígitos generado");
+      }
+
+      if (pairForm && phoneInput) {
+        phoneInput.addEventListener("focus", function () {
+          if (!activeAccount) {
+            phoneInput.blur();
+            openLoginModal(function () {
+              setTimeout(function () { phoneInput.focus(); }, 80);
+            });
+          }
+        });
+        pairForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          requireSession(runTabPairing);
+        });
+      }
+
+      var accordionCards = document.querySelectorAll('.plan-card[data-accordion="true"]');
+      accordionCards.forEach(function (card) {
+        card.addEventListener("click", function (e) {
+          var chip = e.target.closest(".cmd-chip");
+          if (chip) {
+            e.stopPropagation();
+            var cmdText = chip.getAttribute("data-cmd") || chip.textContent;
+            copyText(cmdText, "Comando " + cmdText + " copiado");
+            return;
+          }
+          var isOpen = card.classList.toggle("open");
+          var badge = card.querySelector(".cmd-code");
+          if (badge) {
+            badge.textContent = isOpen ? "Ocultar" : "Toca para abrir";
+          }
+        });
+      });
+
+      var ideaForm = document.getElementById("ideaForm");
+      var ideaInput = document.getElementById("ideaInput");
+      var ideasList = document.getElementById("ideasList");
+      var storageKey = "miku_beta_ideas_v1";
+
+      async function loadIdeas() {
+  if (!ideasList) return;
+  ideasList.innerHTML = "";
+
+  if (!window.sbClient) return;
+
+  const { data, error } = await sbClient
+    .from("panel_ideas")
+    .select("author_name, idea_text, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Error cargando ideas desde Supabase:", error);
+    return;
+  }
+
+  (data || []).forEach(function (row) {
+    var div = document.createElement("div");
+    div.className = "idea-item";
+    div.textContent = row.author_name ? row.author_name + ": " + row.idea_text : row.idea_text;
+    ideasList.appendChild(div);
+  });
+}
+
+
+      if (ideaForm && ideaInput) {
+        ideaForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          var text = ideaInput.value.trim();
+          if (!text) {
+            showToast("Escribe una idea antes de enviar");
+            return;
+          }
+              if (!window.sbClient) {
+      showToast("Cliente de Supabase no listo");
+      return;
+    }
+
+    var autor = (typeof activeAccount !== "undefined" && activeAccount && (activeAccount.name || activeAccount.email))
+      ? (activeAccount.name || activeAccount.email)
+      : "Anónimo";
+
+    const { error } = await sbClient
+      .from("panel_ideas")
+      .insert([{
+        author_name: autor,
+        idea_text: text
+      }]);
+
+    if (error) {
+      console.error("Error guardando idea:", error);
+      showToast("No se pudo guardar la idea");
+      return;
+    }
+
+    ideaInput.value = "";
+    showToast("Idea agregada para la beta");
+    await loadIdeas();
+
+        });
+      }
+
+      loadIdeas();
+
+      var navButtons = document.querySelectorAll(".nav-btn");
+      var views = document.querySelectorAll(".section-view");
+
+      function openView(id) {
+        views.forEach(function (v) {
+          v.classList.toggle("active", v.id === id);
+        });
+        navButtons.forEach(function (b) {
+          b.classList.toggle("active", b.dataset.target === id);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      navButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openView(btn.dataset.target);
+        });
+      });
+
+      var openFullLinkBtn = document.getElementById("openFullLinkBtn");
+      if (openFullLinkBtn) {
+        openFullLinkBtn.addEventListener("click", function () {
+          openView("view-vincular");
+        });
+      }
+      var infoIdeasBtn = document.getElementById("infoIdeasBtn");
+      if (infoIdeasBtn) {
+        infoIdeasBtn.addEventListener("click", function () {
+          openView("view-ideas");
+        });
+      }
+      document.getElementById("commandsBtn").addEventListener("click", function () {
+        openView("view-comandos");
+      });
+      document.getElementById("accountBtn").addEventListener("click", function () {
+        openLoginModal(null);
+      });
+
+      updateSessionUI();
+    })();
+  </script>
+
+
+</body>
+</html>
